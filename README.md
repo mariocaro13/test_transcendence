@@ -1,3 +1,5 @@
+*This project has been created as part of the 42 curriculum by mcaro-ro*
+
 # Transcendence — Full‑Stack Dockerized Application
 
 ## 📌 Project Overview
