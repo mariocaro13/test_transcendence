@@ -1,0 +1,39 @@
+# =========================
+# REDIRECT HTTP TO HTTPS
+# =========================
+server {
+    listen 80;
+    server_name _;
+
+    return 301 https://$host$request_uri;
+}
+
+# =======================
+# SERVER HTTPS
+# =======================
+server {
+    listen 443 ssl;
+    server_name _;
+
+    ssl_certificate /etc/nginx/ssl/selfsigned.crt;
+    ssl_certificate_key /etc/nginx/ssl/selfsigned.key;
+
+    root /usr/share/nginx/html;
+    index index.html;
+
+    # =======================
+	# FRONTEND GODOT WEB
+	# =======================
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+
+    # =======================
+	# BACKEND api
+	# =======================
+    location /api/ {
+        proxy_pass $BACKEND_URL;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+}

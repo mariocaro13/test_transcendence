@@ -1,5 +1,7 @@
 package com.transcendence.backend.controller;
 
+import java.util.Map;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -30,9 +32,9 @@ public class AuthController {
      * @return a response containing the created username
      */
     @PostMapping("/signup")
-    public ResponseEntity<SignupResponse> signup(@RequestBody SignupRequest request) {
-        User user = authService.signup(request.username(), request.password());
-        return ResponseEntity.ok(new SignupResponse(user.getUsername()));
+    public ResponseEntity<?> signup(@RequestBody SignupRequest request) {
+        authService.signup(request.username(), request.password());
+        return ResponseEntity.ok(Map.of("message", "User registered successfully"));
     }
 
     /**
@@ -42,10 +44,10 @@ public class AuthController {
      * @return a response containing a signed JWT token
      */
     @PostMapping("/login")
-    public ResponseEntity<LoginResponse> login(@RequestBody LoginRequest request) {
+    public ResponseEntity<?> login(@RequestBody LoginRequest request) {
         User user = authService.login(request.username(), request.password());
         String token = jwtService.generateToken(user.getUsername());
-        return ResponseEntity.ok(new LoginResponse(token));
+        return ResponseEntity.ok(Map.of("token", token));
     }
 
     // -------------------------------------------------------------------------

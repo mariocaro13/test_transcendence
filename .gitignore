@@ -1,3 +1,5 @@
 backend/data/db.mv.db
 .vscode/settings.json
 .env
+ssl/
+

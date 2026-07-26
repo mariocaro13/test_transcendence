@@ -70,7 +70,7 @@ public class SecurityConfig {
         // ------------------------------------------------------------
         http.authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/auth/**").permitAll()   // Signup/Login allowed
-                .requestMatchers("/health").permitAll()    // Health check allowed
+                .requestMatchers("/api/health").permitAll()    // Health check allowed
                 .anyRequest().authenticated()                  // Everything else requires JWT
         );
 
