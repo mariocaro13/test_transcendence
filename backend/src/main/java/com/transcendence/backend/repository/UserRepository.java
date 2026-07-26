@@ -1,8 +1,10 @@
 package com.transcendence.backend.repository;
 
-import com.transcendence.backend.model.User;
-import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.Optional;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.transcendence.backend.model.User;
 
 /**
  * Repository interface for accessing and managing User entities.

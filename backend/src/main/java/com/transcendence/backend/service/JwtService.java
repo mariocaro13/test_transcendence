@@ -1,16 +1,16 @@
 package com.transcendence.backend.service;
 
+import java.security.Key;
+import java.util.Base64;
+import java.util.Date;
+
+import org.springframework.stereotype.Service;
+
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
-import org.springframework.stereotype.Service;
-import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.security.Keys;
-
-import java.util.Date;
-import java.security.Key;
-import java.util.Date;
-import java.util.Base64;
 
 /**
  * Service responsible for generating and validating JWT tokens.

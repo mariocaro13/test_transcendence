@@ -1,4 +1,4 @@
-package com.transcendence.backend.controllers;
+package com.transcendence.backend.controller;
 
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;

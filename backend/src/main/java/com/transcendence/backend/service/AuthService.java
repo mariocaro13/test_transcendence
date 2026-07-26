@@ -1,12 +1,12 @@
 package com.transcendence.backend.service;
 
-import com.transcendence.backend.model.User;
-import com.transcendence.backend.repository.UserRepository;
-import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.util.Optional;
+import com.transcendence.backend.model.User;
+import com.transcendence.backend.repository.UserRepository;
+
+import lombok.RequiredArgsConstructor;
 
 /**
  * Service responsible for user authentication and registration.

@@ -1,11 +1,16 @@
 package com.transcendence.backend.controller;
 
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
 import com.transcendence.backend.model.User;
 import com.transcendence.backend.service.AuthService;
 import com.transcendence.backend.service.JwtService;
+
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
 
 /**
  * REST controller responsible for handling user authentication requests.
