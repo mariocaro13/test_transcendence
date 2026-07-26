@@ -3,13 +3,12 @@ package com.transcendence.backend.controller;
 import com.transcendence.backend.model.User;
 import com.transcendence.backend.service.AuthService;
 import com.transcendence.backend.service.JwtService;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 /**
- * REST controller that exposes authentication endpoints
- * for user signup and login. Returns JWT tokens upon successful login.
+ * REST controller responsible for handling user authentication requests.
  */
 @RestController
 @RequestMapping("/api/auth")
@@ -20,28 +19,51 @@ public class AuthController {
     private final JwtService jwtService;
 
     /**
-     * Registers a new user using username and password.
+     * Registers a new user using a signup request payload.
      *
-     * @param username the desired username
-     * @param password the plain-text password
-     * @return a confirmation message containing the created username
+     * @param request the signup request containing username and password
+     * @return a response containing the created username
      */
     @PostMapping("/signup")
-    public String signup(@RequestParam String username, @RequestParam String password) {
-        User user = authService.signup(username, password);
-        return "User created: " + user.getUsername();
+    public ResponseEntity<SignupResponse> signup(@RequestBody SignupRequest request) {
+        User user = authService.signup(request.username(), request.password());
+        return ResponseEntity.ok(new SignupResponse(user.getUsername()));
     }
 
     /**
      * Authenticates a user and returns a JWT token.
      *
-     * @param username the username attempting to log in
-     * @param password the plain-text password
-     * @return a signed JWT token if authentication succeeds
+     * @param request the login request containing username and password
+     * @return a response containing a signed JWT token
      */
     @PostMapping("/login")
-    public String login(@RequestParam String username, @RequestParam String password) {
-        User user = authService.login(username, password);
-        return jwtService.generateToken(user.getUsername());
+    public ResponseEntity<LoginResponse> login(@RequestBody LoginRequest request) {
+        User user = authService.login(request.username(), request.password());
+        String token = jwtService.generateToken(user.getUsername());
+        return ResponseEntity.ok(new LoginResponse(token));
     }
+
+    // -------------------------------------------------------------------------
+    // Request & Response DTOs
+    // -------------------------------------------------------------------------
+
+    /**
+     * DTO representing a signup request.
+     */
+    public record SignupRequest(String username, String password) {}
+
+    /**
+     * DTO representing a signup response.
+     */
+    public record SignupResponse(String username) {}
+
+    /**
+     * DTO representing a login request.
+     */
+    public record LoginRequest(String username, String password) {}
+
+    /**
+     * DTO representing a login response containing a JWT token.
+     */
+    public record LoginResponse(String token) {}
 }
