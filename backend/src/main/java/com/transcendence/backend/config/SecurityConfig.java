@@ -20,7 +20,7 @@ import lombok.RequiredArgsConstructor;
  * and configures which routes require authentication.
  *
  * - /api/auth/** is publicly accessible (signup/login)
- * - /api/health is publicly accessible
+ * - /health is publicly accessible
  * - All other routes require a valid JWT token
  */
 @Configuration
@@ -43,20 +43,41 @@ public class SecurityConfig {
      */
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        http
-                .csrf(csrf -> csrf.disable()) // CSRF disabled for stateless REST APIs
-				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)) // No sessions; JWT is stateless
-				.exceptionHandling(exception -> exception
-						.authenticationEntryPoint((request, response, authException) -> {
-							response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Unauthorized");
-						})
-				)
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/**").permitAll()  // Signup/Login allowed
-                        .requestMatchers("/health").permitAll()   // Health check allowed
-                        .anyRequest().authenticated()                 // Everything else requires JWT
-                )
-                .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
+ 		
+		// ------------------------------------------------------------
+        // Disable CSRF for stateless REST APIs
+        // ------------------------------------------------------------
+        http.csrf(csrf -> csrf.disable());
+
+        // ------------------------------------------------------------
+        // Stateless session management (no JSESSIONID, no server sessions)
+        // ------------------------------------------------------------
+        http.sessionManagement(session ->
+                session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+        );
+
+        // ------------------------------------------------------------
+        // Custom authentication entry point (return 401 instead of 403)
+        // ------------------------------------------------------------
+        http.exceptionHandling(exception ->
+                exception.authenticationEntryPoint((request, response, authException) -> {
+                    response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Unauthorized");
+                })
+        );
+
+        // ------------------------------------------------------------
+        // Route authorization rules
+        // ------------------------------------------------------------
+        http.authorizeHttpRequests(auth -> auth
+                .requestMatchers("/api/auth/**").permitAll()   // Signup/Login allowed
+                .requestMatchers("/health").permitAll()    // Health check allowed
+                .anyRequest().authenticated()                  // Everything else requires JWT
+        );
+
+        // ------------------------------------------------------------
+        // Register JWT filter before Spring Security's authentication filter
+        // ------------------------------------------------------------
+        http.addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }
