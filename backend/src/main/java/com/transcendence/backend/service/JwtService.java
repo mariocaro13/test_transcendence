@@ -1,9 +1,16 @@
 package com.transcendence.backend.service;
 
-import io.jsonwebtoken.*;
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.SignatureAlgorithm;
 import org.springframework.stereotype.Service;
+import io.jsonwebtoken.JwtException;
+import io.jsonwebtoken.security.Keys;
 
 import java.util.Date;
+import java.security.Key;
+import java.util.Date;
+import java.util.Base64;
 
 /**
  * Service responsible for generating and validating JWT tokens.
@@ -11,8 +18,13 @@ import java.util.Date;
 @Service
 public class JwtService {
 
-    private static final String SECRET_KEY = "change-in-production";
+	private static final String SECRET_KEY = "change-in-production-change-in-production";
     private static final long EXPIRATION_TIME_MS = 24 * 60 * 60 * 1000; // 24 hours
+
+	private Key getSigningKey() {
+		byte[] keyBytes = Base64.getEncoder().encode(SECRET_KEY.getBytes());
+		return Keys.hmacShaKeyFor(keyBytes);
+	}
 
     /**
      * Generates a signed JWT token containing the username.
@@ -67,7 +79,7 @@ public class JwtService {
         return Jwts.builder()
                 .setSubject(username)
                 .setExpiration(expirationDate)
-                .signWith(SignatureAlgorithm.HS512, SECRET_KEY)
+                .signWith(getSigningKey(), SignatureAlgorithm.HS256)
                 .compact();
     }
 
@@ -78,8 +90,9 @@ public class JwtService {
      * @return the extracted Claims
      */
     private Claims parseToken(String token) {
-        return Jwts.parser()
-                .setSigningKey(SECRET_KEY)
+        return Jwts.parserBuilder()
+                .setSigningKey(getSigningKey())
+				.build()
                 .parseClaimsJws(token)
                 .getBody();
     }

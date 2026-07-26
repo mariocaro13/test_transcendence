@@ -36,6 +36,11 @@ public class JwtFilter extends OncePerRequestFilter {
                                     FilterChain filterChain)
             throws ServletException, IOException {
 
+		if (shouldSkipFilter(request)) {
+			filterChain.doFilter(request, response);
+			return;
+    	}
+
         String token = extractToken(request);
 
         if (token != null) {
@@ -51,6 +56,18 @@ public class JwtFilter extends OncePerRequestFilter {
     // -------------------------------------------------------------------------
     // Helper Methods
     // -------------------------------------------------------------------------
+
+	/**
+	 * Determines whether the JWT filter should skip processing for this request.
+	 * Public endpoints (like /api/auth/**) do not require JWT validation.
+	 *
+	 * @param request the incoming HTTP request
+	 * @return true if the filter should skip JWT validation
+	 */
+	private boolean shouldSkipFilter(HttpServletRequest request) {
+		String path = request.getServletPath();
+		return path.startsWith("/api/auth") || path.startsWith("/h2-console");
+	}
 
     /**
      * Extracts the JWT token from the Authorization header.
