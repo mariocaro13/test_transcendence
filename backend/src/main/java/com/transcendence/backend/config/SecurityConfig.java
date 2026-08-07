@@ -71,8 +71,10 @@ public class SecurityConfig {
         http.authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/auth/**").permitAll()   // Signup/Login allowed
                 .requestMatchers("/api/health").permitAll()    // Health check allowed
+        		.requestMatchers("/ws/game").permitAll()       // WebSocket handshake allowed
                 .anyRequest().authenticated()                  // Everything else requires JWT
         );
+
 
         // ------------------------------------------------------------
         // Register JWT filter before Spring Security's authentication filter
